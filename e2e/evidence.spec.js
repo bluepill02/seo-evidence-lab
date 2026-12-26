@@ -82,7 +82,7 @@ test("captures real controlled HTTP and rendered regression evidence", async () 
   }
 });
 test("advanced CTR and fixture analysis browser flow", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Analyze exports" }).click();
   await expect(page.locator("#advanced-ctr")).toContainText(
     "matched positive-impression segments only",
@@ -108,15 +108,17 @@ test("configured site exposes canonical, robots and sitemap", async ({
   page,
   request,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const canonical = await page
     .locator("link[rel=canonical]")
     .getAttribute("href");
-  expect(canonical).toBe("https://seo-evidence-lab.example/");
-  const robots = await request.get("/robots.txt"),
-    sitemap = await request.get("/sitemap.xml");
-  expect(await robots.text()).toContain(
-    "https://seo-evidence-lab.example/sitemap.xml",
-  );
+  const expected =
+    process.env.PAGES_TEST === "1"
+      ? "https://bluepill02.github.io/seo-evidence-lab/"
+      : "https://seo-evidence-lab.example/";
+  expect(canonical).toBe(expected);
+  const robots = await request.get("./robots.txt"),
+    sitemap = await request.get("./sitemap.xml");
+  expect(await robots.text()).toContain(expected + "sitemap.xml");
   expect(await sitemap.text()).toContain(canonical);
 });

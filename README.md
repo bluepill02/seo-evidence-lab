@@ -38,3 +38,16 @@ a compatible Next.js update resolves the audit findings.
 ## Case study
 
 See `docs/case-study.md` for a dated anonymized real-world baseline and a synthetic reproducible CTR experiment. The baseline is not a verified intervention outcome.
+
+## GitHub Pages
+
+The project deployment is https://bluepill02.github.io/seo-evidence-lab/ once Pages is enabled. Set Settings → Pages → Source to **GitHub Actions**. The Pages workflow validates the exact exported files at the repository subpath, then publishes only from main. To reproduce locally:
+
+```sh
+npm ci
+PAGES_EXPORT=1 SITE_URL=https://bluepill02.github.io/seo-evidence-lab/ npm run build
+npx playwright install chromium
+PAGES_TEST=1 npm run test:e2e
+```
+
+The normal Next.js server workflow remains supported. All diagnostics are client-side; the capture CLI runs locally, not on the static host. The project sitemap is served at `/seo-evidence-lab/sitemap.xml`. The project also exports a robots.txt at its subpath, but crawlers consult the **origin-root** robots.txt at `https://bluepill02.github.io/robots.txt`; this repository cannot control the origin-root file. Submit the project sitemap directly in Search Console if appropriate.

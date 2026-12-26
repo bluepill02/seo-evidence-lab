@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("production homepage and CTR example work", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const response = await page.goto("/");
+  const response = await page.goto("./");
   expect(response.status()).toBe(200);
   await expect(page).toHaveTitle(/SEO Evidence Lab/);
   await page.getByRole("button", { name: "Calculate decomposition" }).click();
@@ -18,7 +18,7 @@ test("production homepage and CTR example work", async ({ page }) => {
 test("invalid input is rejected and example can be restored", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page
     .getByRole("textbox", { name: "CSV data" })
     .fill("segment,i0,c0,i1,c1\nInvalid,0,1,10,1");
@@ -33,7 +33,7 @@ test("invalid input is rejected and example can be restored", async ({
 });
 
 test("HTML comparison detects the example noindex change", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Compare snapshots" }).click();
   const regression = page.locator("#regression");
   await expect(

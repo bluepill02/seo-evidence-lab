@@ -8,8 +8,8 @@
     "start": "next start",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "playwright test",
-    "format": "prettier --write app lib test e2e scripts playwright.config.mjs package.json .github/workflows/ci.yml",
-    "format:check": "prettier --check app lib test e2e scripts playwright.config.mjs package.json .github/workflows/ci.yml",
+    "format": "prettier --write app lib test e2e scripts next.config.mjs playwright.config.mjs package.json .github/workflows/*.yml",
+    "format:check": "prettier --check app lib test e2e scripts next.config.mjs playwright.config.mjs package.json .github/workflows/*.yml",
     "capture": "node scripts/capture-cli.mjs"
   },
   "dependencies": {

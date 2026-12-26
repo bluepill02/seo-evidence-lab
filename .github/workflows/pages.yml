@@ -1,0 +1,92 @@
+name: GitHub Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PAGES_EXPORT: "1"
+      SITE_URL: https://bluepill02.github.io/seo-evidence-lab/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: "true"
+          PAGES_TEST: "1"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: out
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Publish Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published site
+        env:
+          SITE_URL: https://bluepill02.github.io/seo-evidence-lab/
+        run: |
+          curl --fail --silent --show-error --location --retry 12 --retry-all-errors --retry-delay 5 "$SITE_URL" -o homepage.html
+          curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 5 "${SITE_URL}robots.txt" -o robots.txt
+          curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 5 "${SITE_URL}sitemap.xml" -o sitemap.xml
+          python3 - <<'PY'
+          import os, subprocess
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urljoin
+          from xml.etree import ElementTree
+
+          root = os.environ["SITE_URL"]
+          class Page(HTMLParser):
+              canonical = []
+              assets = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == "link" and a.get("rel") == "canonical":
+                      self.canonical.append(a.get("href"))
+                  if tag == "script" and a.get("src"):
+                      self.assets.append(a["src"])
+                  if tag == "link" and a.get("rel") == "stylesheet":
+                      self.assets.append(a["href"])
+          page = Page()
+          page.feed(Path("homepage.html").read_text())
+          assert page.canonical == [root], page.canonical
+          assert "Sitemap: " + root + "sitemap.xml" in Path("robots.txt").read_text()
+          locations = [e.text for e in ElementTree.parse("sitemap.xml").findall(".//{*}loc")]
+          assert locations == [root], locations
+          assert page.assets, "No JS/CSS assets found"
+          for asset in set(page.assets):
+              url = urljoin(root, asset)
+              assert url.startswith(root + "_next/"), url
+              subprocess.run(["curl", "-fsSL", "--retry", "3", "--retry-all-errors", "-o", "/dev/null", url], check=True)
+          print("Live canonical, robots.txt, sitemap.xml and JS/CSS assets verified:", root)
+          PY
