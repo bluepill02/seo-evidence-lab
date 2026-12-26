@@ -1,4 +1,6 @@
+import { siteRoot } from "../lib/site-url.mjs";
+export const dynamic = "force-static";
 export default function sitemap() {
-  const base = process.env.SITE_URL;
-  return base ? [{ url: new URL("/", base).href }] : [];
+  const base = siteRoot();
+  return base ? [{ url: base.href }] : [];
 }

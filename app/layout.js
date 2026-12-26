@@ -1,7 +1,9 @@
 import "./style.css";
+import Link from "next/link";
+import { siteRoot } from "../lib/site-url.mjs";
 export const metadata = {
   ...(process.env.SITE_URL
-    ? { alternates: { canonical: new URL("/", process.env.SITE_URL).href } }
+    ? { alternates: { canonical: siteRoot().href } }
     : {}),
   title: "SEO Evidence Lab | Search Console diagnostics",
   description:
@@ -12,13 +14,13 @@ export default function Layout({ children }) {
     <html lang="en">
       <body>
         <header>
-          <a href="/">
+          <Link href="/">
             SEO<span> Evidence Lab</span>
-          </a>
+          </Link>
           <nav>
-            <a href="/#ctr">CTR analysis</a>
-            <a href="/#regression">Regression</a>
-            <a href="/#lab">Indexing lab</a>
+            <a href="#ctr">CTR analysis</a>
+            <a href="#regression">Regression</a>
+            <a href="#lab">Indexing lab</a>
             <a href="https://github.com/bluepill02/seo-evidence-lab">GitHub</a>
           </nav>
         </header>
