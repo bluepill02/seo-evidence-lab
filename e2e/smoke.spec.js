@@ -23,9 +23,11 @@ test("invalid input is rejected and example can be restored", async ({
     .getByRole("textbox", { name: "CSV data" })
     .fill("segment,i0,c0,i1,c1\nInvalid,0,1,10,1");
   await page.getByRole("button", { name: "Calculate decomposition" }).click();
-  await expect(page.getByRole("alert")).toContainText("positive impressions");
+  await expect(page.locator("#ctr").getByRole("alert")).toContainText(
+    "positive impressions",
+  );
   await page.getByRole("button", { name: "Load example" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator("#ctr").getByRole("alert")).toHaveCount(0);
   await page.getByRole("button", { name: "Calculate decomposition" }).click();
   await expect(page.getByText("8.40%", { exact: true })).toBeVisible();
 });
