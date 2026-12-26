@@ -130,3 +130,25 @@ textarea:focus-visible {
   outline: 3px solid #dc9b38;
   outline-offset: 3px;
 }
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+td,
+th {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #dce4ec;
+}
+input:not([type="checkbox"]):not([type="file"]),
+select {
+  padding: 8px;
+  border: 1px solid #aab9c8;
+  border-radius: 5px;
+  max-width: 100%;
+  font: inherit;
+}

@@ -1,5 +1,8 @@
 import "./style.css";
 export const metadata = {
+  ...(process.env.SITE_URL
+    ? { alternates: { canonical: new URL("/", process.env.SITE_URL).href } }
+    : {}),
   title: "SEO Evidence Lab | Search Console diagnostics",
   description:
     "Decompose CTR changes and compare SEO deployment evidence with free, privacy-first tools.",
